@@ -178,8 +178,8 @@ void checkWarmStart( const arma::mat& cost, double empty, SPM::LAP::TSearchParam
     SPM::Sparse::CMatrixCSR csr;
     SPM::Sparse::MatrixDenseToCSR( cost, csr, empty, 1e-12 );
     SPM::LAP::MurtySolution parent;
-    BOOST_REQUIRE_EQUAL( SPM::LAP::JVCsparse( csr, sp, 10.0, 1e-9, parent.x, parent.cost,
-        &parent.u, &parent.v ), 0 );
+    BOOST_REQUIRE( SPM::LAP::JVCsparse( csr, sp, 10.0, 1e-9, parent.x, parent.cost,
+        &parent.u, &parent.v ) == SPM::LAP::TAssignmentResult::SolutionFound );
     checkDualCertificate( csr, sp, parent );
     for( arma::uword i = 0; i < cost.n_rows; ++i ) {
         arma::mat child = cost;
@@ -190,10 +190,10 @@ void checkWarmStart( const arma::mat& cost, double empty, SPM::LAP::TSearchParam
         SPM::LAP::MurtySolution actual;
         actual.u = parent.u;
         actual.v = parent.v;
-        const int rc = SPM::LAP::JVCsparse( constrained, sp, 10.0, 1e-9, actual.x, actual.cost,
+        const auto rc = SPM::LAP::JVCsparse( constrained, sp, 10.0, 1e-9, actual.x, actual.cost,
             &actual.u, &actual.v, &parent.x );
-        BOOST_REQUIRE_EQUAL( rc, expected.empty() ? 1 : 0 );
-        if( rc == 0 ) {
+        BOOST_REQUIRE( rc == ( expected.empty() ? SPM::LAP::TAssignmentResult::NoSolution : SPM::LAP::TAssignmentResult::SolutionFound ) );
+        if( rc == SPM::LAP::TAssignmentResult::SolutionFound ) {
             BOOST_CHECK_SMALL( actual.cost - expected.front().cost, 1e-7 );
             checkDualCertificate( constrained, sp, actual );
         }
@@ -333,8 +333,8 @@ BOOST_AUTO_TEST_CASE( murty_warm_start_keeps_tight_parent_assignments )
     SPM::LAP::MurtySolution actual;
     actual.u = u;
     actual.v = v;
-    BOOST_REQUIRE_EQUAL( SPM::LAP::JVCsparse( csr, SPM::LAP::TSearchParam::SP_Min,
-        10.0, 1e-9, actual.x, actual.cost, &actual.u, &actual.v, &seed ), 0 );
+    BOOST_REQUIRE( SPM::LAP::JVCsparse( csr, SPM::LAP::TSearchParam::SP_Min,
+        10.0, 1e-9, actual.x, actual.cost, &actual.u, &actual.v, &seed ) == SPM::LAP::TAssignmentResult::SolutionFound );
     BOOST_CHECK_EQUAL_COLLECTIONS( actual.x.begin(), actual.x.end(), seed.begin(), seed.end() );
     BOOST_CHECK_EQUAL_COLLECTIONS( actual.v.begin(), actual.v.end(), v.begin(), v.end() );
     checkDualCertificate( csr, SPM::LAP::TSearchParam::SP_Min, actual );
@@ -349,31 +349,31 @@ BOOST_AUTO_TEST_CASE( jvc_optional_parameters_and_potentials_only_start )
         const auto expected = bruteForce( cost, 1e30, sp );
         SPM::LAP::MurtySolution seed;
         // Неподготовленный выходной вектор и обычный вызов без дополнительных аргументов.
-        BOOST_REQUIRE_EQUAL( SPM::LAP::JVCsparse( csr, sp, 1.0, 0.0, seed.x, seed.cost ), 0 );
+        BOOST_REQUIRE( SPM::LAP::JVCsparse( csr, sp, 1.0, 0.0, seed.x, seed.cost ) == SPM::LAP::TAssignmentResult::SolutionFound );
         BOOST_CHECK_SMALL( seed.cost - expected.front().cost, 1e-9 );
-        BOOST_REQUIRE_EQUAL( SPM::LAP::JVCsparse( csr.csr_val, csr.csr_kk, csr.csr_first,
-            sp, 1.0, 0.0, seed.x, seed.cost, &seed.u, &seed.v ), 0 );
+        BOOST_REQUIRE( SPM::LAP::JVCsparse( csr.csr_val, csr.csr_kk, csr.csr_first,
+            sp, 1.0, 0.0, seed.x, seed.cost, &seed.u, &seed.v ) == SPM::LAP::TAssignmentResult::SolutionFound );
         checkDualCertificate( csr, sp, seed );
         const arma::vec savedU = seed.u, savedV = seed.v;
         // Повторный вызов только с потенциалами, без предыдущего назначения.
-        BOOST_REQUIRE_EQUAL( SPM::LAP::JVCsparse( csr, sp, 1.0, 0.0,
-            seed.x, seed.cost, &seed.u, &seed.v ), 0 );
+        BOOST_REQUIRE( SPM::LAP::JVCsparse( csr, sp, 1.0, 0.0,
+            seed.x, seed.cost, &seed.u, &seed.v ) == SPM::LAP::TAssignmentResult::SolutionFound );
         BOOST_CHECK_SMALL( seed.cost - expected.front().cost, 1e-9 );
         checkDualCertificate( csr, sp, seed );
         // Входное назначение может совпадать с выходным: оно читается до записи результата.
-        BOOST_REQUIRE_EQUAL( SPM::LAP::JVCsparse( csr, sp, 1.0, 0.0,
-            seed.x, seed.cost, &seed.u, &seed.v, &seed.x ), 0 );
+        BOOST_REQUIRE( SPM::LAP::JVCsparse( csr, sp, 1.0, 0.0,
+            seed.x, seed.cost, &seed.u, &seed.v, &seed.x ) == SPM::LAP::TAssignmentResult::SolutionFound );
         checkDualCertificate( csr, sp, seed );
         arma::vec onlyU, onlyV;
-        BOOST_REQUIRE_EQUAL( SPM::LAP::JVCsparse( csr, sp, 1.0, 0.0,
-            seed.x, seed.cost, &onlyU ), 0 );
-        BOOST_REQUIRE_EQUAL( SPM::LAP::JVCsparse( csr, sp, 1.0, 0.0,
-            seed.x, seed.cost, nullptr, &onlyV ), 0 );
+        BOOST_REQUIRE( SPM::LAP::JVCsparse( csr, sp, 1.0, 0.0,
+            seed.x, seed.cost, &onlyU ) == SPM::LAP::TAssignmentResult::SolutionFound );
+        BOOST_REQUIRE( SPM::LAP::JVCsparse( csr, sp, 1.0, 0.0,
+            seed.x, seed.cost, nullptr, &onlyV ) == SPM::LAP::TAssignmentResult::SolutionFound );
         BOOST_CHECK_EQUAL_COLLECTIONS( onlyU.begin(), onlyU.end(), savedU.begin(), savedU.end() );
         BOOST_CHECK_EQUAL_COLLECTIONS( onlyV.begin(), onlyV.end(), savedV.begin(), savedV.end() );
         seed.u.set_size( 1 );
-        BOOST_REQUIRE_EQUAL( SPM::LAP::JVCsparse( csr, sp, 1.0, 0.0,
-            seed.x, seed.cost, &seed.u, &seed.v ), 0 );
+        BOOST_REQUIRE( SPM::LAP::JVCsparse( csr, sp, 1.0, 0.0,
+            seed.x, seed.cost, &seed.u, &seed.v ) == SPM::LAP::TAssignmentResult::SolutionFound );
         checkDualCertificate( csr, sp, seed );
     }
 }
@@ -386,7 +386,7 @@ BOOST_AUTO_TEST_CASE( jvc_rejects_malformed_input_and_preserves_outputs_on_infea
     double cost = 99;
     BOOST_CHECK_THROW( SPM::LAP::JVCsparse( csr, SPM::LAP::SP_Min, 1, 0, x, cost ), std::length_error );
     csr.csr_first = { 0, 0, 0 };
-    BOOST_CHECK_EQUAL( SPM::LAP::JVCsparse( csr, SPM::LAP::SP_Min, 1, 0, x, cost, &u, &v ), 1 );
+    BOOST_CHECK( SPM::LAP::JVCsparse( csr, SPM::LAP::SP_Min, 1, 0, x, cost, &u, &v ) == SPM::LAP::TAssignmentResult::NoSolution );
     BOOST_CHECK_EQUAL( x(0), 7 );
     BOOST_CHECK_EQUAL( cost, 99 );
     BOOST_CHECK_EQUAL( u(0), 3 );
@@ -419,7 +419,7 @@ BOOST_AUTO_TEST_CASE( jvc_murty_exact_order_for_nearly_equal_costs )
             : std::vector<double>{ 1.5e-9, 0.75e-9, 0.0 };
         arma::ivec x;
         double value = 0;
-        BOOST_REQUIRE_EQUAL( SPM::LAP::JVCsparse( csr, sp, 1.0, 0.0, x, value ), 0 );
+        BOOST_REQUIRE( SPM::LAP::JVCsparse( csr, sp, 1.0, 0.0, x, value ) == SPM::LAP::TAssignmentResult::SolutionFound );
         BOOST_CHECK_SMALL( value - costs.front(), 1e-20 );
         SPM::LAP::Murty murty( csr, sp, 1.0, 0.0 );
         SPM::LAP::MurtySolution actual;

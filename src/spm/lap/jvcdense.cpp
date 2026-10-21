@@ -18,7 +18,7 @@ namespace SPM /// Специальная библиотека программн
 namespace LAP /// Решение задачи о назначениях
 {
 
-void JVCdense( const arma::mat &assigncost, int dim, TSearchParam sp, double infValue,
+TAssignmentResult JVCdense( const arma::mat &assigncost, int dim, TSearchParam sp, double infValue,
     double resolution, arma::ivec &rowsol, double &lapcost )
 {
     if( dim < 0 || assigncost.n_rows != static_cast<arma::uword>( dim )
@@ -45,13 +45,13 @@ void JVCdense( const arma::mat &assigncost, int dim, TSearchParam sp, double inf
     if( nr == 0 ) {
         rowsol = std::move( rowsol_ );
         lapcost = 0.0;
-        return;
+        return TAssignmentResult::SolutionFound;
     }
     if( nr == 1 && nc == 1 ) {
         const double resultCost = assigncost(0,0);
         rowsol = std::move( rowsol_ );
         lapcost = resultCost;
-        return;
+        return TAssignmentResult::SolutionFound;
     }
 
     // Если ищем максимум - умножим матрицу на -1
@@ -309,10 +309,9 @@ void JVCdense( const arma::mat &assigncost, int dim, TSearchParam sp, double inf
     }
     rowsol = std::move( rowsol_ );
     lapcost = resultCost;
-    return;
+    return TAssignmentResult::SolutionFound;
 }
 
 } // namespace LAP
 } // namespace SPM
 /// \}
-

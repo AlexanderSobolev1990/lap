@@ -13,6 +13,7 @@
 
 #include "spm/common/compare.hpp"
 #include "spm/lap/sparse.hpp"
+#include "spm/lap/assignmentresult.hpp"
 #include "spm/lap/searchparam.hpp"
 
 namespace SPM /// Специальная библиотека программных модулей (СБПМ)
@@ -30,8 +31,11 @@ namespace LAP /// Решение задачи о назначениях
 /// \param[out] rowsol     - результат задачи о назначениях, размерность [dim] (индекс макс/мин элемента в i-ой строке)
 /// "rowsol[i] = j" означает, что в i-ой строке выбран j-ый элемент
 /// \param[out] lapcost    - сумма назначенных элементов матрицы ценности assigncost
+/// \return SolutionFound - полное назначение построено; NoSolution - процедура не построила полного назначения.
+/// \details При NoSolution выходные параметры не изменяются.
+/// \throw std::invalid_argument При некорректных параметрах или формате входной матрицы.
 ///
-void SequentalExtremum( const arma::mat &assigncost, TSearchParam sp, double infValue, double resolution,
+TAssignmentResult SequentalExtremum( const arma::mat &assigncost, TSearchParam sp, double infValue, double resolution,
     arma::ivec &rowsol, double &lapcost );
 
 ///
@@ -45,8 +49,12 @@ void SequentalExtremum( const arma::mat &assigncost, TSearchParam sp, double inf
 /// \param[out] rowsol     - результат задачи о назначениях, размерность [dim] (индекс макс/мин элемента в i-ой строке)
 /// "rowsol[i] = j" означает, что в i-ой строке выбран j-ый элемент
 /// \param[out] lapcost    - сумма назначенных элементов матрицы ценности assigncost
+/// \return SolutionFound - полное назначение построено; NoSolution - процедура не построила полного назначения.
+/// \details При NoSolution выходные параметры не изменяются.
+/// \throw std::invalid_argument При некорректных параметрах или формате входной матрицы.
+/// \details Число строк COO определяется максимальным индексом coo_row плюс один; пустая COO имеет ноль строк.
 ///
-void SequentalExtremum( const Sparse::CMatrixCOO &assigncost, TSearchParam sp, double infValue, double resolution,
+TAssignmentResult SequentalExtremum( const Sparse::CMatrixCOO &assigncost, TSearchParam sp, double infValue, double resolution,
     arma::ivec &rowsol, double &lapcost );
 
 } // namespace LAP

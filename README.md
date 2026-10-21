@@ -139,30 +139,35 @@ Murty вызывает общий `SPM::LAP::JVCsparse`, используемы�
 `JVCsparse` принимает необязательные входные/выходные потенциалы и предыдущее назначение:
 
 ```cpp
+using SPM::LAP::TAssignmentResult;
 arma::ivec x;
 double cost = 0.0;
 arma::vec u, v;
-SPM::LAP::JVCsparse( csr, sp, inf, res, x, cost );          // обычный запуск
-SPM::LAP::JVCsparse( csr, sp, inf, res, x, cost, &u, &v ); // получить потенциалы
-
-arma::ivec parentX = x;
-SPM::LAP::JVCsparse( childCsr, sp, inf, res, x, cost, &u, &v, &parentX );
+const auto result = SPM::LAP::JVCsparse( csr, sp, inf, res, x, cost, &u, &v );
+if( result == TAssignmentResult::SolutionFound ) {
+    const arma::ivec parentX = x;
+    const auto childResult = SPM::LAP::JVCsparse(
+        childCsr, sp, inf, res, x, cost, &u, &v, &parentX );
+    if( childResult == TAssignmentResult::SolutionFound ) {
+        // Use the child assignment and its cost.
+    }
+}
 ```
 
 `u` and `v` are separate vectors; no state wrapper is required. Empty or incompatible potentials select a cold start.
-`rowsol_init` is optional: potentials can also be reused without a previous assignment. Return value is `0` on success,
-`1` if no assignment exists. Invalid parameters or CSR throw an exception; infeasibility leaves outputs unchanged.
+`rowsol_init` is optional: potentials can also be reused without a previous assignment. Return value is `TAssignmentResult::SolutionFound` on success,
+`TAssignmentResult::NoSolution` if no assignment exists. Invalid parameters or CSR throw an exception; infeasibility leaves outputs unchanged.
 /
 `u` и `v` передаются отдельными векторами. Пустые или несовместимые потенциалы означают холодный старт.
-Начальное назначение необязательно: возможен повторный вызов только с потенциалами. Возврат `0` означает успех,
-`1` — отсутствие назначения. Ошибки параметров/CSR вызывают исключения; при недопустимой задаче выходы не меняются.
+Начальное назначение необязательно: возможен повторный вызов только с потенциалами. Возврат `TAssignmentResult::SolutionFound` означает успех,
+`TAssignmentResult::NoSolution` — отсутствие назначения. Ошибки параметров/CSR вызывают исключения; при недопустимой задаче выходы не меняются.
 
 The assignment covers every row and uses each column at most once. With more rows than columns, `JVCsparse`
-returns `1` and `Murty::findNext` returns `false`. To allow unassigned rows, the caller must add dummy columns
+returns `TAssignmentResult::NoSolution` and `Murty::findNext` returns `false`. To allow unassigned rows, the caller must add dummy columns
 with explicit costs. The solvers do not implicitly transpose or pad the matrix.
 /
 Назначение покрывает каждую строку и использует каждый столбец не более одного раза. Если строк больше столбцов,
-`JVCsparse` возвращает `1`, а `Murty::findNext` — `false`. Для разрешения пустых назначений вызывающая сторона
+`JVCsparse` возвращает `TAssignmentResult::NoSolution`, а `Murty::findNext` — `false`. Для разрешения пустых назначений вызывающая сторона
 добавляет фиктивные столбцы с явно заданными стоимостями. Автоматического транспонирования или дополнения нет.
 
 `JVCdense(cost, dim, ...)` also supports square and horizontal matrices: `dim` must equal the number of rows,
@@ -235,3 +240,9 @@ Method of sequental extremum is non-optimal and it's usage is not recommended.
 / 
 JVCsparse самый быстрый метод среди рассмотренных (для разреженных матриц), поскольку работает с матрицами, хранящимися в компактном CSR формате и использует быстрый JVC алгоритм. Для плотных матриц самый быстрый JVCdense.
 Метод последовательного выбора экстремума неоптимален и его использование не рекомендуется.
+
+All assignment procedures (`JVCdense`, `JVCsparse`, `Hungarian`, `Mack`, and both `SequentalExtremum` overloads)
+return the same `SPM::LAP::TAssignmentResult`. `NoSolution` leaves output arguments unchanged.
+For the greedy `SequentalExtremum`, this means that the procedure could not complete an assignment;
+it does not prove that the original assignment problem is infeasible. Invalid inputs throw exceptions.
+`Murty::findNext` continues to return `bool`: `false` means that no further solution is available.

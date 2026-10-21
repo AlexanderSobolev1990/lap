@@ -10,7 +10,7 @@
 
 #include <armadillo>
 
-#include "spm/common/compare.hpp"
+#include "spm/lap/assignmentresult.hpp"
 #include "spm/lap/searchparam.hpp"
 
 namespace SPM /// Специальная библиотека программных модулей (СБПМ)
@@ -47,8 +47,10 @@ namespace LAP /// Решение задачи о назначениях
 /// Для нуля строк возвращаются пустое назначение и нулевая стоимость. При ошибке входа выходы не меняются.
 /// \throw std::invalid_argument при несовпадении dim с числом строк, вертикальной матрице,
 /// неконечных стоимостях или некорректных параметрах; std::length_error при слишком большом числе столбцов
+/// \return SolutionFound - полное назначение построено; NoSolution - процедура не построила полного назначения.
+/// \details При NoSolution выходные параметры не изменяются.
 ///
-void JVCdense( const arma::mat &assigncost, int dim, TSearchParam sp, double infValue, double resolution,
+TAssignmentResult JVCdense( const arma::mat &assigncost, int dim, TSearchParam sp, double infValue, double resolution,
     arma::ivec &rowsol, double &lapcost );
 
 } // namespace LAP

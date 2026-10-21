@@ -65,9 +65,9 @@ BOOST_AUTO_TEST_CASE( accordance )
 
         double infValue = 1e7;
         double resolution = 1e-7;
-        SPM::LAP::JVCdense( mat_JVCdense, n, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actualJVCdense, lapcostJVCdense );
+        BOOST_REQUIRE( SPM::LAP::JVCdense( mat_JVCdense, n, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actualJVCdense, lapcostJVCdense ) == SPM::LAP::TAssignmentResult::SolutionFound );
 
-        SPM::LAP::Mack( mat_Mack, n, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actualMack, lapcostMack );
+        BOOST_REQUIRE( SPM::LAP::Mack( mat_Mack, n, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actualMack, lapcostMack ) == SPM::LAP::TAssignmentResult::SolutionFound );
 
         BOOST_CHECK_EQUAL( lapcostJVCdense, lapcostMack );
 
@@ -109,8 +109,8 @@ BOOST_AUTO_TEST_CASE( cycling_jvc )
             }
         }
         assigncost.submat( 0, 0, ( K - 1 ), ( L - 1 ) ) = filledcost;
-        SPM::LAP::JVCdense( assigncost, N, SPM::LAP::TSearchParam::SP_Max, std::abs( psi_empty ), resolution,
-            result, lapcost );
+        BOOST_REQUIRE( SPM::LAP::JVCdense( assigncost, N, SPM::LAP::TSearchParam::SP_Max, std::abs( psi_empty ), resolution,
+            result, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
     }
 }
 
@@ -287,17 +287,20 @@ BOOST_AUTO_TEST_CASE( denseSmall )
             double maxcost = 1e7;
 
             timer.at( "JVCdense" ).StartTimer();
-            SPM::LAP::JVCdense( mat_JVCdense, n, sp, maxcost, resolution, actualJVCdense, lapcostJVCdense );
+            const auto resultJVCdense = SPM::LAP::JVCdense( mat_JVCdense, n, sp, maxcost, resolution, actualJVCdense, lapcostJVCdense );
             timer.at( "JVCdense" ).EndTimer();
+            BOOST_REQUIRE( resultJVCdense == SPM::LAP::TAssignmentResult::SolutionFound );
 
             timer.at( "Mack" ).StartTimer();
-            SPM::LAP::Mack( mat_Mack, n, sp, maxcost, resolution, actualMack, lapcostMack );
+            const auto resultMack = SPM::LAP::Mack( mat_Mack, n, sp, maxcost, resolution, actualMack, lapcostMack );
             timer.at( "Mack" ).EndTimer();
+            BOOST_REQUIRE( resultMack == SPM::LAP::TAssignmentResult::SolutionFound );
 
             if( n <= boundN ) {
                 timer.at( "Hungarian" ).StartTimer();
-                SPM::LAP::Hungarian( mat_Hungarian, n, sp, maxcost, resolution, actualHungarian, lapcostHungarian );
+                const auto resultHungarian = SPM::LAP::Hungarian( mat_Hungarian, n, sp, maxcost, resolution, actualHungarian, lapcostHungarian );
                 timer.at( "Hungarian" ).EndTimer();
+                BOOST_REQUIRE( resultHungarian == SPM::LAP::TAssignmentResult::SolutionFound );
             }
 
             bool eq_lapcostJVCdense_lapcostMack = std::abs( lapcostJVCdense - lapcostMack ) < 1e-5;
@@ -517,21 +520,25 @@ BOOST_AUTO_TEST_CASE( denseSmallSeqExtr )
             double maxcost = 1e7;
 
             timer.at( "JVCdense" ).StartTimer();
-            SPM::LAP::JVCdense( mat_JVCdense, n, sp, maxcost, resolution, actualJVCdense, lapcostJVCdense );
+            const auto resultJVCdense = SPM::LAP::JVCdense( mat_JVCdense, n, sp, maxcost, resolution, actualJVCdense, lapcostJVCdense );
             timer.at( "JVCdense" ).EndTimer();
+            BOOST_REQUIRE( resultJVCdense == SPM::LAP::TAssignmentResult::SolutionFound );
 
             timer.at( "SeqExtr" ).StartTimer();
-            SPM::LAP::SequentalExtremum( mat_SeqExtr, sp, maxcost, resolution, actualSeqExtr, lapcostSeqExtr );
+            const auto resultSeqExtr = SPM::LAP::SequentalExtremum( mat_SeqExtr, sp, maxcost, resolution, actualSeqExtr, lapcostSeqExtr );
             timer.at( "SeqExtr" ).EndTimer();
+            BOOST_REQUIRE( resultSeqExtr == SPM::LAP::TAssignmentResult::SolutionFound );
 
             timer.at( "Mack" ).StartTimer();
-            SPM::LAP::Mack( mat_Mack, n, sp, maxcost, resolution, actualMack, lapcostMack );
+            const auto resultMack = SPM::LAP::Mack( mat_Mack, n, sp, maxcost, resolution, actualMack, lapcostMack );
             timer.at( "Mack" ).EndTimer();
+            BOOST_REQUIRE( resultMack == SPM::LAP::TAssignmentResult::SolutionFound );
 
             if( n <= boundN ) {
                 timer.at( "Hungarian" ).StartTimer();
-                SPM::LAP::Hungarian( mat_Hungarian, n, sp, maxcost, resolution, actualHungarian, lapcostHungarian );
+                const auto resultHungarian = SPM::LAP::Hungarian( mat_Hungarian, n, sp, maxcost, resolution, actualHungarian, lapcostHungarian );
                 timer.at( "Hungarian" ).EndTimer();
+                BOOST_REQUIRE( resultHungarian == SPM::LAP::TAssignmentResult::SolutionFound );
             }
 
             bool eq_lapcostJVCdense_lapcostMack = std::abs( lapcostJVCdense - lapcostMack ) < 1e-5;
@@ -849,25 +856,26 @@ BOOST_AUTO_TEST_CASE( sparseSmall )
 
             // Запуск решений с замерами времени выполнения
             timer.at( "JVCdense" ).StartTimer();
-            SPM::LAP::JVCdense( mat_JVCdense2N, 2*n, sp, infValue, resolution, actualJVCdense2N, lapcostJVCdense );
+            const auto resultJVCdense = SPM::LAP::JVCdense( mat_JVCdense2N, 2*n, sp, infValue, resolution, actualJVCdense2N, lapcostJVCdense );
             timer.at( "JVCdense" ).EndTimer();
+            BOOST_REQUIRE( resultJVCdense == SPM::LAP::TAssignmentResult::SolutionFound );
 
             timer.at( "JVCsparse" ).StartTimer();
-            int resSparse = SPM::LAP::JVCsparse( mat_JVCsparse2N.csr_val, mat_JVCsparse2N.csr_kk, mat_JVCsparse2N.csr_first,
+            const auto resSparse = SPM::LAP::JVCsparse( mat_JVCsparse2N.csr_val, mat_JVCsparse2N.csr_kk, mat_JVCsparse2N.csr_first,
                 sp, infValue, resolution, actualJVCsparse2N, lapcostJVCsparse );
             timer.at( "JVCsparse" ).EndTimer();
-            if( resSparse == 1 ) {
-                assert( false );
-            }
+            BOOST_REQUIRE( resSparse == SPM::LAP::TAssignmentResult::SolutionFound );
 
             timer.at( "Mack" ).StartTimer();
-            SPM::LAP::Mack( mat_Mack2N, 2*n, sp, infValue, resolution, actualMack2N, lapcostMack );
+            const auto resultMack = SPM::LAP::Mack( mat_Mack2N, 2*n, sp, infValue, resolution, actualMack2N, lapcostMack );
             timer.at( "Mack" ).EndTimer();
+            BOOST_REQUIRE( resultMack == SPM::LAP::TAssignmentResult::SolutionFound );
 
             if( n <= boundN ) {
                 timer.at( "Hungarian" ).StartTimer();
-                SPM::LAP::Hungarian( mat_Hungarian2N, 2*n, sp, infValue, resolution, actualHungarian2N, lapcostHungarian );
+                const auto resultHungarian = SPM::LAP::Hungarian( mat_Hungarian2N, 2*n, sp, infValue, resolution, actualHungarian2N, lapcostHungarian );
                 timer.at( "Hungarian" ).EndTimer();
+                BOOST_REQUIRE( resultHungarian == SPM::LAP::TAssignmentResult::SolutionFound );
             }
 
             // Проверим соответствие решений всех методов!
@@ -1266,33 +1274,36 @@ BOOST_AUTO_TEST_CASE( sparseSmallSeqExtr )
 
             // Запуск решений с замерами времени выполнения
             timer.at( "JVCdense" ).StartTimer();
-            SPM::LAP::JVCdense( mat_JVCdense2N, 2*n, sp, infValue, resolution, actualJVCdense2N, lapcostJVCdense );
+            const auto resultJVCdense = SPM::LAP::JVCdense( mat_JVCdense2N, 2*n, sp, infValue, resolution, actualJVCdense2N, lapcostJVCdense );
             timer.at( "JVCdense" ).EndTimer();
+            BOOST_REQUIRE( resultJVCdense == SPM::LAP::TAssignmentResult::SolutionFound );
 
             timer.at( "JVCsparse" ).StartTimer();
-            int resSparse = SPM::LAP::JVCsparse( mat_JVCsparse2N.csr_val, mat_JVCsparse2N.csr_kk, mat_JVCsparse2N.csr_first,
+            const auto resSparse = SPM::LAP::JVCsparse( mat_JVCsparse2N.csr_val, mat_JVCsparse2N.csr_kk, mat_JVCsparse2N.csr_first,
                 sp, infValue, resolution, actualJVCsparse2N, lapcostJVCsparse );
             timer.at( "JVCsparse" ).EndTimer();
-            if( resSparse == 1 ) {
-                assert( false );
-            }
+            BOOST_REQUIRE( resSparse == SPM::LAP::TAssignmentResult::SolutionFound );
 
             timer.at( "SeqExtr" ).StartTimer();
-            SPM::LAP::SequentalExtremum( mat_SeqExtr2N, sp, infValue, resolution, actualSeqExtr2N, lapcostSeqExtr );
+            const auto resultSeqExtr = SPM::LAP::SequentalExtremum( mat_SeqExtr2N, sp, infValue, resolution, actualSeqExtr2N, lapcostSeqExtr );
             timer.at( "SeqExtr" ).EndTimer();
+            BOOST_REQUIRE( resultSeqExtr == SPM::LAP::TAssignmentResult::SolutionFound );
 
             timer.at( "SeqExtrCOO" ).StartTimer();
-            SPM::LAP::SequentalExtremum( mat_COOsparse, sp, infValue, resolution, actualSeqExtrCOO2N, lapcostSeqExtrCOO );
+            const auto resultSeqExtrCOO = SPM::LAP::SequentalExtremum( mat_COOsparse, sp, infValue, resolution, actualSeqExtrCOO2N, lapcostSeqExtrCOO );
             timer.at( "SeqExtrCOO" ).EndTimer();
+            BOOST_REQUIRE( resultSeqExtrCOO == SPM::LAP::TAssignmentResult::SolutionFound );
 
             timer.at( "Mack" ).StartTimer();
-            SPM::LAP::Mack( mat_Mack2N, 2*n, sp, infValue, resolution, actualMack2N, lapcostMack );
+            const auto resultMack = SPM::LAP::Mack( mat_Mack2N, 2*n, sp, infValue, resolution, actualMack2N, lapcostMack );
             timer.at( "Mack" ).EndTimer();
+            BOOST_REQUIRE( resultMack == SPM::LAP::TAssignmentResult::SolutionFound );
 
             if( n <= boundN ) {
                 timer.at( "Hungarian" ).StartTimer();
-                SPM::LAP::Hungarian( mat_Hungarian2N, 2*n, sp, infValue, resolution, actualHungarian2N, lapcostHungarian );
+                const auto resultHungarian = SPM::LAP::Hungarian( mat_Hungarian2N, 2*n, sp, infValue, resolution, actualHungarian2N, lapcostHungarian );
                 timer.at( "Hungarian" ).EndTimer();
+                BOOST_REQUIRE( resultHungarian == SPM::LAP::TAssignmentResult::SolutionFound );
             }
 
             // Проверим соответствие решений всех методов!
@@ -1594,19 +1605,22 @@ BOOST_AUTO_TEST_CASE( denseLarge )
             double maxcost = 1e7;
 
             timer.at( "JVCdense" ).StartTimer();
-            SPM::LAP::JVCdense( mat_JVCdense, n, sp, maxcost, resolution, actualJVCdense, lapcostJVCdense );
+            const auto resultJVCdense = SPM::LAP::JVCdense( mat_JVCdense, n, sp, maxcost, resolution, actualJVCdense, lapcostJVCdense );
             timer.at( "JVCdense" ).EndTimer();
+            BOOST_REQUIRE( resultJVCdense == SPM::LAP::TAssignmentResult::SolutionFound );
 
             if( n <= boundN2 ) {
                 timer.at( "Mack" ).StartTimer();
-                SPM::LAP::Mack( mat_Mack, n, sp, maxcost, resolution, actualMack, lapcostMack );
+                const auto resultMack = SPM::LAP::Mack( mat_Mack, n, sp, maxcost, resolution, actualMack, lapcostMack );
                 timer.at( "Mack" ).EndTimer();
+                BOOST_REQUIRE( resultMack == SPM::LAP::TAssignmentResult::SolutionFound );
             }
 
             if( n <= boundN ) {
                 timer.at( "Hungarian" ).StartTimer();
-                SPM::LAP::Hungarian( mat_Hungarian, n, sp, maxcost, resolution, actualHungarian, lapcostHungarian );
+                const auto resultHungarian = SPM::LAP::Hungarian( mat_Hungarian, n, sp, maxcost, resolution, actualHungarian, lapcostHungarian );
                 timer.at( "Hungarian" ).EndTimer();
+                BOOST_REQUIRE( resultHungarian == SPM::LAP::TAssignmentResult::SolutionFound );
             }
 
             bool eq_lapcostJVCdense_lapcostMack = false;
@@ -1924,16 +1938,15 @@ BOOST_AUTO_TEST_CASE( sparseLarge )
 
             // Запуск решений с замерами времени выполнения
             timer.at( "JVCdense" ).StartTimer();
-            SPM::LAP::JVCdense( mat_JVCdense2N, 2*n, sp, infValue, resolution, actualJVCdense2N, lapcostJVCdense );
+            const auto resultJVCdense = SPM::LAP::JVCdense( mat_JVCdense2N, 2*n, sp, infValue, resolution, actualJVCdense2N, lapcostJVCdense );
             timer.at( "JVCdense" ).EndTimer();
+            BOOST_REQUIRE( resultJVCdense == SPM::LAP::TAssignmentResult::SolutionFound );
 
             timer.at( "JVCsparse" ).StartTimer();
-            int resSparse = SPM::LAP::JVCsparse( mat_JVCsparse2N.csr_val, mat_JVCsparse2N.csr_kk, mat_JVCsparse2N.csr_first,
+            const auto resSparse = SPM::LAP::JVCsparse( mat_JVCsparse2N.csr_val, mat_JVCsparse2N.csr_kk, mat_JVCsparse2N.csr_first,
                 sp, infValue, resolution, actualJVCsparse2N, lapcostJVCsparse );
             timer.at( "JVCsparse" ).EndTimer();
-            if( resSparse == 1 ) {
-                assert( false );
-            }
+            BOOST_REQUIRE( resSparse == SPM::LAP::TAssignmentResult::SolutionFound );
 
             // Проверим соответствие решений всех методов!
             std::vector< std::pair<int, int> > solutionJVCdense;
@@ -2299,27 +2312,28 @@ BOOST_AUTO_TEST_CASE( sparseLarge )
 
             // Запуск решений с замерами времени выполнения
             timer.at( "JVCdense" ).StartTimer();
-            SPM::LAP::JVCdense( mat_JVCdense2N, 2*n, sp, infValue, resolution, actualJVCdense2N, lapcostJVCdense );
+            const auto resultJVCdense = SPM::LAP::JVCdense( mat_JVCdense2N, 2*n, sp, infValue, resolution, actualJVCdense2N, lapcostJVCdense );
             timer.at( "JVCdense" ).EndTimer();
+            BOOST_REQUIRE( resultJVCdense == SPM::LAP::TAssignmentResult::SolutionFound );
 
             timer.at( "JVCsparse" ).StartTimer();
-            int resSparse = SPM::LAP::JVCsparse( mat_JVCsparse2N.csr_val, mat_JVCsparse2N.csr_kk, mat_JVCsparse2N.csr_first,
+            const auto resSparse = SPM::LAP::JVCsparse( mat_JVCsparse2N.csr_val, mat_JVCsparse2N.csr_kk, mat_JVCsparse2N.csr_first,
                 sp, infValue, resolution, actualJVCsparse2N, lapcostJVCsparse );
             timer.at( "JVCsparse" ).EndTimer();
-            if( resSparse == 1 ) {
-                assert( false );
-            }
+            BOOST_REQUIRE( resSparse == SPM::LAP::TAssignmentResult::SolutionFound );
 
             if( n <= boundN2 ) {
                 timer.at( "Mack" ).StartTimer();
-                SPM::LAP::Mack( mat_Mack2N, 2*n, sp, infValue, resolution, actualMack2N, lapcostMack );
+                const auto resultMack = SPM::LAP::Mack( mat_Mack2N, 2*n, sp, infValue, resolution, actualMack2N, lapcostMack );
                 timer.at( "Mack" ).EndTimer();
+                BOOST_REQUIRE( resultMack == SPM::LAP::TAssignmentResult::SolutionFound );
             }
 
             if( n <= boundN ) {
                 timer.at( "Hungarian" ).StartTimer();
-                SPM::LAP::Hungarian( mat_Hungarian2N, 2*n, sp, infValue, resolution, actualHungarian2N, lapcostHungarian );
+                const auto resultHungarian = SPM::LAP::Hungarian( mat_Hungarian2N, 2*n, sp, infValue, resolution, actualHungarian2N, lapcostHungarian );
                 timer.at( "Hungarian" ).EndTimer();
+                BOOST_REQUIRE( resultHungarian == SPM::LAP::TAssignmentResult::SolutionFound );
             }
 
             // Проверим соответствие решений всех методов!
@@ -2701,20 +2715,20 @@ BOOST_AUTO_TEST_CASE( sparseLargeSeqExtr )
 
             // Запуск решений с замерами времени выполнения
             timer.at( "JVCdense" ).StartTimer();
-            SPM::LAP::JVCdense( mat_JVCdense2N, 2*n, sp, infValue, resolution, actualJVCdense2N, lapcostJVCdense );
+            const auto resultJVCdense = SPM::LAP::JVCdense( mat_JVCdense2N, 2*n, sp, infValue, resolution, actualJVCdense2N, lapcostJVCdense );
             timer.at( "JVCdense" ).EndTimer();
+            BOOST_REQUIRE( resultJVCdense == SPM::LAP::TAssignmentResult::SolutionFound );
 
             timer.at( "SeqExtrCOO" ).StartTimer();
-            SPM::LAP::SequentalExtremum( mat_COOsparse, sp, infValue, resolution, actualSeqExtrCOO2N, lapcostSeqExtrCOO );
+            const auto resultSeqExtrCOO = SPM::LAP::SequentalExtremum( mat_COOsparse, sp, infValue, resolution, actualSeqExtrCOO2N, lapcostSeqExtrCOO );
             timer.at( "SeqExtrCOO" ).EndTimer();
+            BOOST_REQUIRE( resultSeqExtrCOO == SPM::LAP::TAssignmentResult::SolutionFound );
 
             timer.at( "JVCsparse" ).StartTimer();
-            int resSparse = SPM::LAP::JVCsparse( mat_JVCsparse2N.csr_val, mat_JVCsparse2N.csr_kk, mat_JVCsparse2N.csr_first,
+            const auto resSparse = SPM::LAP::JVCsparse( mat_JVCsparse2N.csr_val, mat_JVCsparse2N.csr_kk, mat_JVCsparse2N.csr_first,
                 sp, infValue, resolution, actualJVCsparse2N, lapcostJVCsparse );
             timer.at( "JVCsparse" ).EndTimer();
-            if( resSparse == 1 ) {
-                assert( false );
-            }
+            BOOST_REQUIRE( resSparse == SPM::LAP::TAssignmentResult::SolutionFound );
 
             // Проверим соответствие решений всех методов!
             std::vector< std::pair<int, int> > solutionJVCdense;
@@ -2955,12 +2969,10 @@ BOOST_AUTO_TEST_CASE( sparseLargeExtra )
             SPM::Sparse::MatrixCOOtoCSR( mat_JVC_COO, mat_JVC_CSR );
 
             timer.at( "JVCsparse" ).StartTimer();
-            int resSparse = SPM::LAP::JVCsparse( mat_JVC_CSR.csr_val, mat_JVC_CSR.csr_kk, mat_JVC_CSR.csr_first,
+            const auto resSparse = SPM::LAP::JVCsparse( mat_JVC_CSR.csr_val, mat_JVC_CSR.csr_kk, mat_JVC_CSR.csr_first,
                 sp, infValue, resolution, actualJVCsparse2N, lapcostJVCsparse );
             timer.at( "JVCsparse" ).EndTimer();
-            if( resSparse == 1 ) {
-                assert( false );
-            }
+            BOOST_REQUIRE( resSparse == SPM::LAP::TAssignmentResult::SolutionFound );
         }
         if( print ) {
             for( auto &t : timer ) {
@@ -3109,12 +3121,10 @@ BOOST_AUTO_TEST_CASE( sparseLargeExtra2 )
                     arma::ivec actualJVCsparse = arma::ivec( m, arma::fill::zeros ); // Построчно!
 
                     timer.at( std::make_pair( m, t ) ).StartTimer();
-                    int resSparse = SPM::LAP::JVCsparse( mat_JVC_CSR.csr_val, mat_JVC_CSR.csr_kk, mat_JVC_CSR.csr_first,
+                    const auto resSparse = SPM::LAP::JVCsparse( mat_JVC_CSR.csr_val, mat_JVC_CSR.csr_kk, mat_JVC_CSR.csr_first,
                         sp, infValue, resolution, actualJVCsparse, lapcostJVCsparse );
                     timer.at( std::make_pair( m, t ) ).EndTimer();
-                    if( resSparse == 1 ) {
-                        assert( false );
-                    }
+                    BOOST_REQUIRE( resSparse == SPM::LAP::TAssignmentResult::SolutionFound );
                 } // for cycle
                 if( print ) {
                     std::cout << " m = " << m << " t = " << t << " time = " << timer.at( std::make_pair( m, t ) ).TimePerOp() * 1e3 << "[ms]" << std::endl;
@@ -3390,33 +3400,36 @@ BOOST_AUTO_TEST_CASE( time_table )
 
             // Запуск решений с замерами времени выполнения
             timer.at( "JVCdense" ).StartTimer();
-            SPM::LAP::JVCdense( mat_JVCdense2N, 2*n, sp, infValue, resolution, actualJVCdense2N, lapcostJVCdense );
+            const auto resultJVCdense = SPM::LAP::JVCdense( mat_JVCdense2N, 2*n, sp, infValue, resolution, actualJVCdense2N, lapcostJVCdense );
             timer.at( "JVCdense" ).EndTimer();
+            BOOST_REQUIRE( resultJVCdense == SPM::LAP::TAssignmentResult::SolutionFound );
 
             timer.at( "JVCsparse" ).StartTimer();
-            int resSparse = SPM::LAP::JVCsparse( mat_JVCsparse2N.csr_val, mat_JVCsparse2N.csr_kk, mat_JVCsparse2N.csr_first,
+            const auto resSparse = SPM::LAP::JVCsparse( mat_JVCsparse2N.csr_val, mat_JVCsparse2N.csr_kk, mat_JVCsparse2N.csr_first,
                 sp, infValue, resolution, actualJVCsparse2N, lapcostJVCsparse );
             timer.at( "JVCsparse" ).EndTimer();
-            if( resSparse == 1 ) {
-                assert( false );
-            }
+            BOOST_REQUIRE( resSparse == SPM::LAP::TAssignmentResult::SolutionFound );
 
             if( n <= boundN ) {
                 timer.at( "Mack" ).StartTimer();
-                SPM::LAP::Mack( mat_Mack2N, 2*n, sp, infValue, resolution, actualMack2N, lapcostMack );
+                const auto resultMack = SPM::LAP::Mack( mat_Mack2N, 2*n, sp, infValue, resolution, actualMack2N, lapcostMack );
                 timer.at( "Mack" ).EndTimer();
+                BOOST_REQUIRE( resultMack == SPM::LAP::TAssignmentResult::SolutionFound );
 
                 timer.at( "Hungarian" ).StartTimer();
-                SPM::LAP::Hungarian( mat_Hungarian2N, 2*n, sp, infValue, resolution, actualHungarian2N, lapcostHungarian );
+                const auto resultHungarian = SPM::LAP::Hungarian( mat_Hungarian2N, 2*n, sp, infValue, resolution, actualHungarian2N, lapcostHungarian );
                 timer.at( "Hungarian" ).EndTimer();
+                BOOST_REQUIRE( resultHungarian == SPM::LAP::TAssignmentResult::SolutionFound );
 
                 timer.at( "SeqExtr" ).StartTimer();
-                SPM::LAP::SequentalExtremum( mat_SeqExtr2N, sp, infValue, resolution, actualSeqExtr2N, lapcostSeqExtr );
+                const auto resultSeqExtr = SPM::LAP::SequentalExtremum( mat_SeqExtr2N, sp, infValue, resolution, actualSeqExtr2N, lapcostSeqExtr );
                 timer.at( "SeqExtr" ).EndTimer();
+                BOOST_REQUIRE( resultSeqExtr == SPM::LAP::TAssignmentResult::SolutionFound );
 
                 timer.at( "SeqExtrCOO" ).StartTimer();
-                SPM::LAP::SequentalExtremum( mat_COOsparse, sp, infValue, resolution, actualSeqExtrCOO2N, lapcostSeqExtrCOO );
+                const auto resultSeqExtrCOO = SPM::LAP::SequentalExtremum( mat_COOsparse, sp, infValue, resolution, actualSeqExtrCOO2N, lapcostSeqExtrCOO );
                 timer.at( "SeqExtrCOO" ).EndTimer();
+                BOOST_REQUIRE( resultSeqExtrCOO == SPM::LAP::TAssignmentResult::SolutionFound );
             }
 
             // Проверим соответствие решений всех методов!

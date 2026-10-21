@@ -161,13 +161,13 @@ SPM::LAP::MurtySolution checkJvc( const arma::mat &cost, SPM::LAP::TSearchParam 
         actual.v = parent->v;
     }
     const auto before = actual;
-    const int rc = parent
+    const auto rc = parent
         ? SPM::LAP::JVCsparse( csr, sp, 1.0, precision, actual.x, actual.cost, &actual.u, &actual.v,
             reuseAssignment ? &parent->x : nullptr )
         : SPM::LAP::JVCsparse( csr.csr_val, csr.csr_kk, csr.csr_first, sp, 1.0, precision,
             actual.x, actual.cost, &actual.u, &actual.v );
-    BOOST_REQUIRE_EQUAL( rc, expected.count == 0 ? 1 : 0 );
-    if( rc != 0 ) {
+    BOOST_REQUIRE( rc == ( expected.count == 0 ? SPM::LAP::TAssignmentResult::NoSolution : SPM::LAP::TAssignmentResult::SolutionFound ) );
+    if( rc == SPM::LAP::TAssignmentResult::NoSolution ) {
         BOOST_CHECK_EQUAL_COLLECTIONS( actual.x.begin(), actual.x.end(), before.x.begin(), before.x.end() );
         BOOST_CHECK_EQUAL( actual.cost, before.cost );
         BOOST_REQUIRE_EQUAL( actual.u.n_elem, before.u.n_elem );
@@ -196,8 +196,8 @@ void checkDense( const arma::mat &cost, SPM::LAP::TSearchParam sp, const Expecte
     actual.x.set_size( initialSize );
     actual.x.fill( -77 );
     actual.cost = 1234.0;
-    SPM::LAP::JVCdense( cost, static_cast<int>( cost.n_rows ), sp, infValue, resolution,
-        actual.x, actual.cost );
+    BOOST_REQUIRE( SPM::LAP::JVCdense( cost, static_cast<int>( cost.n_rows ), sp, infValue, resolution,
+        actual.x, actual.cost ) == SPM::LAP::TAssignmentResult::SolutionFound );
     checkPrimal( cost, actual );
     double magnitude = 0.0;
     for( double value : cost ) {

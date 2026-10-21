@@ -221,7 +221,7 @@ BOOST_AUTO_TEST_CASE( test_mat_1_seqextr_min )
     double infValue = 1e7;//mat_1_dense.max();
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::SequentalExtremum( mat_1_dense, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::SequentalExtremum( mat_1_dense, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
     double eps = 1e-7;
     BOOST_CHECK_EQUAL( arma::approx_equal( actual, expected_1_subextr_min, "absdiff", eps ), true );
 
@@ -229,7 +229,7 @@ BOOST_AUTO_TEST_CASE( test_mat_1_seqextr_min )
     double lapcostCOO;
     SPM::Sparse::CMatrixCOO coo;
     SPM::Sparse::MatrixDenseToCOO( mat_1_dense, coo );
-    SPM::LAP::SequentalExtremum( coo, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actualCOO, lapcostCOO );
+    BOOST_REQUIRE( SPM::LAP::SequentalExtremum( coo, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actualCOO, lapcostCOO ) == SPM::LAP::TAssignmentResult::SolutionFound );
     BOOST_CHECK_EQUAL( arma::approx_equal( actualCOO, expected_1_subextr_min, "absdiff", eps ), true );
 }
 
@@ -240,7 +240,7 @@ BOOST_AUTO_TEST_CASE( test_mat_1_jvc_dense_min )
     double infValue = 1e7;
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::JVCdense( mat_1_dense, size, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::JVCdense( mat_1_dense, size, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
     double eps = 1e-7;
     BOOST_CHECK_EQUAL( arma::approx_equal( actual, expected_1_min, "absdiff", eps ), true );
 }
@@ -252,7 +252,7 @@ BOOST_AUTO_TEST_CASE( test_mat_1_mack_min )
     double infValue = 1e7;
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::Mack( mat_1_dense, size, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::Mack( mat_1_dense, size, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
     double eps = 1e-7;
     BOOST_CHECK_EQUAL( arma::approx_equal( actual, expected_1_min, "absdiff", eps ), true );
 }
@@ -264,7 +264,7 @@ BOOST_AUTO_TEST_CASE( test_mat_1_hungarian_min )
     double infValue = 1e7;
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::Hungarian( mat_1_dense, size, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::Hungarian( mat_1_dense, size, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
     double eps = 1e-7;
     BOOST_CHECK_EQUAL( arma::approx_equal( actual, expected_1_min, "absdiff", eps ), true );
 }
@@ -282,7 +282,7 @@ BOOST_AUTO_TEST_CASE( test_mat_1_seqextr_max )
     double infValue = 1e7;//mat_1_dense.max();
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::SequentalExtremum( mat_1_dense, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::SequentalExtremum( mat_1_dense, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
     double eps = 1e-7;
     BOOST_CHECK_EQUAL( arma::approx_equal( actual, expected_1_subextr_max, "absdiff", eps ), true );
 }
@@ -294,7 +294,7 @@ BOOST_AUTO_TEST_CASE( test_mat_1_jvc_dense_max )
     double infValue = 1e7;
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::JVCdense( mat_1_dense, size, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::JVCdense( mat_1_dense, size, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
     double eps = 1e-7;
     BOOST_CHECK_EQUAL( arma::approx_equal( actual, expected_1_max, "absdiff", eps ), true );
 }
@@ -306,7 +306,7 @@ BOOST_AUTO_TEST_CASE( test_mat_1_mack_max )
     double infValue = 1e7;
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::Mack( mat_1_dense, size, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::Mack( mat_1_dense, size, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
     double eps = 1e-7;
     BOOST_CHECK_EQUAL( arma::approx_equal( actual, expected_1_max, "absdiff", eps ), true );
 }
@@ -318,7 +318,7 @@ BOOST_AUTO_TEST_CASE( test_mat_1_hungarian_max )
     double infValue = 1e7;
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::Hungarian( mat_1_dense, size, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::Hungarian( mat_1_dense, size, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
     double eps = 1e-7;
     BOOST_CHECK_EQUAL( arma::approx_equal( actual, expected_1_max, "absdiff", eps ), true );
 }
@@ -336,7 +336,7 @@ BOOST_AUTO_TEST_CASE( test_mat_2_seqextr_min )
     double infValue = 1e7;//mat_1_dense.max();
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::SequentalExtremum( mat_2_dense, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::SequentalExtremum( mat_2_dense, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
     double eps = 1e-7;
     BOOST_CHECK_EQUAL( arma::approx_equal( actual, expected_2_subextr_min, "absdiff", eps ), true );
 }
@@ -348,7 +348,7 @@ BOOST_AUTO_TEST_CASE( test_mat_2_jvc_dense_min )
     double infValue = 1e7;
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::JVCdense( mat_2_dense, size, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::JVCdense( mat_2_dense, size, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
     double eps = 1e-7;
     BOOST_CHECK_EQUAL( arma::approx_equal( actual, expected_2_min, "absdiff", eps ), true );
 }
@@ -360,7 +360,7 @@ BOOST_AUTO_TEST_CASE( test_mat_2_mack_min )
     double infValue = 1e7;
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::Mack( mat_2_dense, size, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::Mack( mat_2_dense, size, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
     double eps = 1e-7;
     BOOST_CHECK_EQUAL( arma::approx_equal( actual, expected_2_min, "absdiff", eps ), true );
 }
@@ -372,7 +372,7 @@ BOOST_AUTO_TEST_CASE( test_mat_2_hungarian_min )
     double infValue = 1e7;
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::Hungarian( mat_2_dense, size, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::Hungarian( mat_2_dense, size, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
     double eps = 1e-7;
     BOOST_CHECK_EQUAL( arma::approx_equal( actual, expected_2_min, "absdiff", eps ), true );
 }
@@ -390,7 +390,7 @@ BOOST_AUTO_TEST_CASE( test_mat_2_seqextr_max )
     double infValue = 1e7;//mat_1_dense.max();
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::SequentalExtremum( mat_2_dense, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::SequentalExtremum( mat_2_dense, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
     double eps = 1e-7;
     BOOST_CHECK_EQUAL( arma::approx_equal( actual, expected_2_subextr_max, "absdiff", eps ), true );
 }
@@ -402,7 +402,7 @@ BOOST_AUTO_TEST_CASE( test_mat_2_jvc_dense_max )
     double infValue = 1e7;
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::JVCdense( mat_2_dense, size, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::JVCdense( mat_2_dense, size, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
     double eps = 1e-7;
     BOOST_CHECK_EQUAL( arma::approx_equal( actual, expected_2_max, "absdiff", eps ), true );
 }
@@ -414,7 +414,7 @@ BOOST_AUTO_TEST_CASE( test_mat_2_mack_max )
     double infValue = 1e7;
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::Mack( mat_2_dense, size, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::Mack( mat_2_dense, size, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
     double eps = 1e-7;
     BOOST_CHECK_EQUAL( arma::approx_equal( actual, expected_2_max, "absdiff", eps ), true );
 }
@@ -426,7 +426,7 @@ BOOST_AUTO_TEST_CASE( test_mat_2_hungarian_max )
     double infValue = 1e7;//mat_1_dense.max();
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::Hungarian( mat_2_dense, size, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::Hungarian( mat_2_dense, size, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
     double eps = 1e-7;
     BOOST_CHECK_EQUAL( arma::approx_equal( actual, expected_2_max, "absdiff", eps ), true );
 }
@@ -450,8 +450,8 @@ BOOST_AUTO_TEST_CASE( test_mat_3_jvc_sparse_max )
     double infValue = 1e7;
     double resolution = 1e-7;
     double lapcost1, lapcost2;
-    SPM::LAP::JVCdense( mat_3_dense, size, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual1, lapcost1 );
-    SPM::LAP::JVCsparse( csr_val, csr_kk, csr_first, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual2, lapcost2 );
+    BOOST_REQUIRE( SPM::LAP::JVCdense( mat_3_dense, size, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual1, lapcost1 ) == SPM::LAP::TAssignmentResult::SolutionFound );
+    BOOST_REQUIRE( SPM::LAP::JVCsparse( csr_val, csr_kk, csr_first, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual2, lapcost2 ) == SPM::LAP::TAssignmentResult::SolutionFound );
 
     double eps = 1e-7;
     BOOST_CHECK_EQUAL( arma::approx_equal( actual1, expected_3_max, "absdiff", eps ), true );
@@ -471,7 +471,7 @@ BOOST_AUTO_TEST_CASE( test_mat_4_hungarian_max )
     double infValue = 1e7;
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::Hungarian( mat_4_dense_for_max, size, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::Hungarian( mat_4_dense_for_max, size, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
 
     double eps = 1e-7;
     actual.resize( 3 );
@@ -485,7 +485,7 @@ BOOST_AUTO_TEST_CASE( test_mat_4_mack_max )
     double infValue = 1e7;
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::Mack( mat_4_dense_for_max, size, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::Mack( mat_4_dense_for_max, size, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
 
     double eps = 1e-7;
     actual.resize( 3 );
@@ -499,7 +499,7 @@ BOOST_AUTO_TEST_CASE( test_mat_4_jvc_dense_max )
     double infValue = 1e7;
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::JVCdense( mat_4_dense_for_max, size, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::JVCdense( mat_4_dense_for_max, size, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
 
     double eps = 1e-7;
     actual.resize( 3 );
@@ -526,7 +526,7 @@ BOOST_AUTO_TEST_CASE( test_mat_4_jvc_sparse_max )
     double infValue = 1e7;
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::JVCsparse( csr, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::JVCsparse( csr, SPM::LAP::TSearchParam::SP_Max, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
 
     double eps = 1e-7;
     actual.resize( 3 );
@@ -546,7 +546,7 @@ BOOST_AUTO_TEST_CASE( test_mat_4_hungarian_min )
     double infValue = 1e7;
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::Hungarian( mat_4_dense_for_min, size, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::Hungarian( mat_4_dense_for_min, size, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
 
     double eps = 1e-7;
     actual.resize( 3 );
@@ -560,7 +560,7 @@ BOOST_AUTO_TEST_CASE( test_mat_4_mack_min )
     double infValue = 1e7;
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::Mack( mat_4_dense_for_min, size, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::Mack( mat_4_dense_for_min, size, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
 
     double eps = 1e-7;
     actual.resize( 3 );
@@ -574,7 +574,7 @@ BOOST_AUTO_TEST_CASE( test_mat_4_jvc_dense_min )
     double infValue = 1e7;
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::JVCdense( mat_4_dense_for_min, size, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::JVCdense( mat_4_dense_for_min, size, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
 
     double eps = 1e-7;
     actual.resize( 3 );
@@ -601,7 +601,7 @@ BOOST_AUTO_TEST_CASE( test_mat_4_jvc_sparse_min )
     double infValue = 1e7;
     double resolution = 1e-7;
     double lapcost;
-    SPM::LAP::JVCsparse( csr, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost );
+    BOOST_REQUIRE( SPM::LAP::JVCsparse( csr, SPM::LAP::TSearchParam::SP_Min, infValue, resolution, actual, lapcost ) == SPM::LAP::TAssignmentResult::SolutionFound );
 
     double eps = 1e-7;
     actual.resize( 3 );
@@ -678,19 +678,19 @@ BOOST_AUTO_TEST_CASE( test_spec )
 
     arma::ivec actualJVCdense = arma::ivec( ( k + l ), arma::fill::zeros );
     double lapcostJVCdense = 0.0;
-    SPM::LAP::JVCdense( mat_dense_kl, ( k + l ), sp, infValue, resolution, actualJVCdense, lapcostJVCdense );
+    BOOST_REQUIRE( SPM::LAP::JVCdense( mat_dense_kl, ( k + l ), sp, infValue, resolution, actualJVCdense, lapcostJVCdense ) == SPM::LAP::TAssignmentResult::SolutionFound );
 
     arma::ivec actualMackdense = arma::ivec( ( k + l ), arma::fill::zeros );
     double lapcostMackdense = 0.0;
-    SPM::LAP::Mack( mat_dense_kl, ( k + l ), sp, infValue, resolution, actualMackdense, lapcostMackdense );
+    BOOST_REQUIRE( SPM::LAP::Mack( mat_dense_kl, ( k + l ), sp, infValue, resolution, actualMackdense, lapcostMackdense ) == SPM::LAP::TAssignmentResult::SolutionFound );
 
     arma::ivec actualHungdense = arma::ivec( ( k + l ), arma::fill::zeros );
     double lapcostHungdense = 0.0;
-    SPM::LAP::Hungarian( mat_dense_kl, ( k + l ), sp, infValue, resolution, actualHungdense, lapcostHungdense );
+    BOOST_REQUIRE( SPM::LAP::Hungarian( mat_dense_kl, ( k + l ), sp, infValue, resolution, actualHungdense, lapcostHungdense ) == SPM::LAP::TAssignmentResult::SolutionFound );
 
     arma::ivec actualSeqExtr = arma::ivec( ( k + l ), arma::fill::zeros );
     double lapcostSeqExtr = 0.0;
-    SPM::LAP::SequentalExtremum( mat_dense_kl, sp, infValue, resolution, actualSeqExtr, lapcostSeqExtr );
+    BOOST_REQUIRE( SPM::LAP::SequentalExtremum( mat_dense_kl, sp, infValue, resolution, actualSeqExtr, lapcostSeqExtr ) == SPM::LAP::TAssignmentResult::SolutionFound );
 
     arma::mat mat_dense_sp = arma::mat( k, l, arma::fill::zeros );
     for( int i = 0; i < k; i++ ) {
@@ -715,24 +715,20 @@ BOOST_AUTO_TEST_CASE( test_spec )
 
     arma::ivec actualJVCsparse = arma::ivec( ( k + l ), arma::fill::zeros );
     double lapcostJVCsparse = 0.0;
-    int resSparse = SPM::LAP::JVCsparse( mat_csr.csr_val, mat_csr.csr_kk, mat_csr.csr_first,
+    const auto resSparse = SPM::LAP::JVCsparse( mat_csr.csr_val, mat_csr.csr_kk, mat_csr.csr_first,
         sp, infValue, resolution, actualJVCsparse, lapcostJVCsparse );
-    if( resSparse == 1 ) {
-        assert( false );
-    }
+    BOOST_REQUIRE( resSparse == SPM::LAP::TAssignmentResult::SolutionFound );
 
     arma::ivec actualJVCsparse2 = arma::ivec( ( k + l ), arma::fill::zeros );
     double lapcostJVCsparse2 = 0.0;
-    int resSparse2 = SPM::LAP::JVCsparse( mat_csr, sp, infValue, resolution, actualJVCsparse2, lapcostJVCsparse2 );
-    if( resSparse2 == 1 ) {
-        assert( false );
-    }
+    const auto resSparse2 = SPM::LAP::JVCsparse( mat_csr, sp, infValue, resolution, actualJVCsparse2, lapcostJVCsparse2 );
+    BOOST_REQUIRE( resSparse2 == SPM::LAP::TAssignmentResult::SolutionFound );
     SPM::Sparse::CMatrixCOO mat_coo;
     SPM::Sparse::MatrixDenseToCOO( mat_for_sparse, mat_coo );
 
     arma::ivec actualSeqExtrCOO = arma::ivec( ( k + l ), arma::fill::zeros );
     double lapcostSeqExtrCOO = 0.0;
-    SPM::LAP::SequentalExtremum( mat_coo, sp, infValue, resolution, actualSeqExtrCOO, lapcostSeqExtrCOO );
+    BOOST_REQUIRE( SPM::LAP::SequentalExtremum( mat_coo, sp, infValue, resolution, actualSeqExtrCOO, lapcostSeqExtrCOO ) == SPM::LAP::TAssignmentResult::SolutionFound );
 
     // Проверим соответствие решений всех методов!
     std::vector< std::pair<int, int> > solutionJVCdense;
@@ -846,19 +842,19 @@ BOOST_AUTO_TEST_CASE( test_spec2 )
 
     arma::ivec actualJVCdense = arma::ivec( ( k + l ), arma::fill::zeros );
     double lapcostJVCdense = 0.0;
-    SPM::LAP::JVCdense( mat_dense_kl, ( k + l ), sp, infValue, resolution, actualJVCdense, lapcostJVCdense );
+    BOOST_REQUIRE( SPM::LAP::JVCdense( mat_dense_kl, ( k + l ), sp, infValue, resolution, actualJVCdense, lapcostJVCdense ) == SPM::LAP::TAssignmentResult::SolutionFound );
 
     arma::ivec actualMackdense = arma::ivec( ( k + l ), arma::fill::zeros );
     double lapcostMackdense = 0.0;
-    SPM::LAP::Mack( mat_dense_kl, ( k + l ), sp, infValue, resolution, actualMackdense, lapcostMackdense );
+    BOOST_REQUIRE( SPM::LAP::Mack( mat_dense_kl, ( k + l ), sp, infValue, resolution, actualMackdense, lapcostMackdense ) == SPM::LAP::TAssignmentResult::SolutionFound );
 
     arma::ivec actualHungdense = arma::ivec( ( k + l ), arma::fill::zeros );
     double lapcostHungdense = 0.0;
-    SPM::LAP::Hungarian( mat_dense_kl, ( k + l ), sp, infValue, resolution, actualHungdense, lapcostHungdense );
+    BOOST_REQUIRE( SPM::LAP::Hungarian( mat_dense_kl, ( k + l ), sp, infValue, resolution, actualHungdense, lapcostHungdense ) == SPM::LAP::TAssignmentResult::SolutionFound );
 
     arma::ivec actualSeqExtr = arma::ivec( ( k + l ), arma::fill::zeros );
     double lapcostSeqExtr = 0.0;
-    SPM::LAP::SequentalExtremum( mat_dense_kl, sp, infValue, resolution, actualSeqExtr, lapcostSeqExtr );
+    BOOST_REQUIRE( SPM::LAP::SequentalExtremum( mat_dense_kl, sp, infValue, resolution, actualSeqExtr, lapcostSeqExtr ) == SPM::LAP::TAssignmentResult::SolutionFound );
 
     arma::mat mat_dense_sp = arma::mat( k, l, arma::fill::zeros );
     for( int i = 0; i < k; i++ ) {
@@ -883,24 +879,20 @@ BOOST_AUTO_TEST_CASE( test_spec2 )
 
     arma::ivec actualJVCsparse = arma::ivec( ( k + l ), arma::fill::zeros );
     double lapcostJVCsparse = 0.0;
-    int resSparse = SPM::LAP::JVCsparse( mat_csr.csr_val, mat_csr.csr_kk, mat_csr.csr_first,
+    const auto resSparse = SPM::LAP::JVCsparse( mat_csr.csr_val, mat_csr.csr_kk, mat_csr.csr_first,
         sp, infValue, resolution, actualJVCsparse, lapcostJVCsparse );
-    if( resSparse == 1 ) {
-        assert( false );
-    }
+    BOOST_REQUIRE( resSparse == SPM::LAP::TAssignmentResult::SolutionFound );
 
     arma::ivec actualJVCsparse2 = arma::ivec( ( k + l ), arma::fill::zeros );
     double lapcostJVCsparse2 = 0.0;
-    int resSparse2 = SPM::LAP::JVCsparse( mat_csr, sp, infValue, resolution, actualJVCsparse2, lapcostJVCsparse2 );
-    if( resSparse2 == 1 ) {
-        assert( false );
-    }
+    const auto resSparse2 = SPM::LAP::JVCsparse( mat_csr, sp, infValue, resolution, actualJVCsparse2, lapcostJVCsparse2 );
+    BOOST_REQUIRE( resSparse2 == SPM::LAP::TAssignmentResult::SolutionFound );
     SPM::Sparse::CMatrixCOO mat_coo;
     SPM::Sparse::MatrixDenseToCOO( mat_for_sparse, mat_coo );
 
     arma::ivec actualSeqExtrCOO = arma::ivec( ( k + l ), arma::fill::zeros );
     double lapcostSeqExtrCOO = 0.0;
-    SPM::LAP::SequentalExtremum( mat_coo, sp, infValue, resolution, actualSeqExtrCOO, lapcostSeqExtrCOO );
+    BOOST_REQUIRE( SPM::LAP::SequentalExtremum( mat_coo, sp, infValue, resolution, actualSeqExtrCOO, lapcostSeqExtrCOO ) == SPM::LAP::TAssignmentResult::SolutionFound );
 
     // Проверим соответствие решений всех методов!
     std::vector< std::pair<int, int> > solutionJVCdense;
@@ -979,15 +971,15 @@ BOOST_AUTO_TEST_CASE( exact_methods_match_exhaustive_permutations )
                 arma::ivec x( n );
                 double actual = 0;
                 if( method == 0 ) {
-                    SPM::LAP::JVCdense( matrix, n, sp, 1e12, 1e-9, x, actual );
+                    BOOST_REQUIRE( SPM::LAP::JVCdense( matrix, n, sp, 1e12, 1e-9, x, actual ) == SPM::LAP::TAssignmentResult::SolutionFound );
                 } else if( method == 1 ) {
-                    SPM::LAP::Mack( matrix, n, sp, 1e12, 1e-9, x, actual );
+                    BOOST_REQUIRE( SPM::LAP::Mack( matrix, n, sp, 1e12, 1e-9, x, actual ) == SPM::LAP::TAssignmentResult::SolutionFound );
                 } else if( method == 2 ) {
-                    SPM::LAP::Hungarian( matrix, n, sp, 1e12, 1e-9, x, actual );
+                    BOOST_REQUIRE( SPM::LAP::Hungarian( matrix, n, sp, 1e12, 1e-9, x, actual ) == SPM::LAP::TAssignmentResult::SolutionFound );
                 } else {
                     SPM::Sparse::CMatrixCSR csr;
                     SPM::Sparse::MatrixDenseToCSR( matrix, csr, 1e30, 1e-12 );
-                    BOOST_REQUIRE_EQUAL( SPM::LAP::JVCsparse( csr, sp, 1e12, 1e-9, x, actual ), 0 );
+                    BOOST_REQUIRE( SPM::LAP::JVCsparse( csr, sp, 1e12, 1e-9, x, actual ) == SPM::LAP::TAssignmentResult::SolutionFound );
                 }
                 BOOST_CHECK_SMALL( actual - expected, 1e-7 );
                 std::set<int> columns;

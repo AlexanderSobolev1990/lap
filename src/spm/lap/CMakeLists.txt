@@ -2,6 +2,7 @@ find_package(Armadillo REQUIRED)
 
 add_library(spm_lap STATIC
     lap.hpp
+    assignmentresult.hpp
     searchparam.hpp
     sparse.hpp sparse.cpp
     jvcdense.hpp jvcdense.cpp

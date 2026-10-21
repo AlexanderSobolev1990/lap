@@ -49,7 +49,7 @@ enum TSearchParam
 /// "rowsol[i] = j" означает, что в i-ой строке выбран j-ый элемент
 /// \param[out] lapcost    - сумма назначенных элементов матрицы ценности assigncost
 ///
-void SequentalExtremum( const arma::mat &assigncost, TSearchParam sp, double infValue, double resolution,
+TAssignmentResult SequentalExtremum( const arma::mat &assigncost, TSearchParam sp, double infValue, double resolution,
     arma::ivec &rowsol, double &lapcost );
 
 ///
@@ -64,7 +64,7 @@ void SequentalExtremum( const arma::mat &assigncost, TSearchParam sp, double inf
 /// "rowsol[i] = j" означает, что в i-ой строке выбран j-ый элемент
 /// \param[out] lapcost    - сумма назначенных элементов матрицы ценности assigncost
 ///
-void SequentalExtremum( const Sparse::CMatrixCOO &assigncost, TSearchParam sp, double infValue, double resolution,
+TAssignmentResult SequentalExtremum( const Sparse::CMatrixCOO &assigncost, TSearchParam sp, double infValue, double resolution,
     arma::ivec &rowsol, double &lapcost );
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -93,7 +93,7 @@ void SequentalExtremum( const Sparse::CMatrixCOO &assigncost, TSearchParam sp, d
 /// "rowsol[i] = j" означает, что в i-ой строке выбран j-ый элемент
 /// \param[out] lapcost    - сумма назначенных элементов матрицы ценности assigncost
 ///
-void JVCdense( const arma::mat &assigncost, int dim, TSearchParam sp, double infValue, double resolution,
+TAssignmentResult JVCdense( const arma::mat &assigncost, int dim, TSearchParam sp, double infValue, double resolution,
     arma::ivec &rowsol, double &lapcost );
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -109,9 +109,9 @@ void JVCdense( const arma::mat &assigncost, int dim, TSearchParam sp, double inf
 /// \param[out] rowsol     - результат задачи о назначениях, размерность [dim] (индекс макс/мин элемента в i-ой строке)
 /// "rowsol[i] = j" означает, что в i-ой строке выбран j-ый элемент
 /// \param[out] lapcost    - сумма назначенных элементов матрицы ценности assigncost
-/// \return 0 - OK, 1 - fail
+/// \return SolutionFound / NoSolution
 ///
-int JVCsparse( const std::vector<double> &cc, const std::vector<int> &kk, const std::vector<int> &first,
+TAssignmentResult JVCsparse( const std::vector<double> &cc, const std::vector<int> &kk, const std::vector<int> &first,
     TSearchParam sp, double infValue, double resolution, arma::ivec &rowsol, double &lapcost );
 
 ///
@@ -124,9 +124,9 @@ int JVCsparse( const std::vector<double> &cc, const std::vector<int> &kk, const 
 /// \param[out] rowsol     - результат задачи о назначениях, размерность [dim] (индекс макс/мин элемента в i-ой строке)
 /// "rowsol[i] = j" означает, что в i-ой строке выбран j-ый элемент
 /// \param[out] lapcost    - сумма назначенных элементов матрицы ценности assigncost
-/// \return 0 - OK, 1 - fail
+/// \return SolutionFound / NoSolution
 ///
-int JVCsparse( const Sparse::CMatrixCSR &csr, TSearchParam sp, double infValue, double resolution, arma::ivec &rowsol,
+TAssignmentResult JVCsparse( const Sparse::CMatrixCSR &csr, TSearchParam sp, double infValue, double resolution, arma::ivec &rowsol,
     double &lapcost );
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -142,7 +142,7 @@ int JVCsparse( const Sparse::CMatrixCSR &csr, TSearchParam sp, double infValue, 
 /// "rowsol[i] = j" означает, что в i-ой строке выбран j-ый элемент
 /// \param[out] lapcost    - сумма назначенных элементов матрицы ценности assigncost
 ///
-void Mack( const arma::mat &assigncost, int dim, TSearchParam sp, double infValue, double resolution, arma::ivec &rowsol,
+TAssignmentResult Mack( const arma::mat &assigncost, int dim, TSearchParam sp, double infValue, double resolution, arma::ivec &rowsol,
     double &lapcost );
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -158,7 +158,7 @@ void Mack( const arma::mat &assigncost, int dim, TSearchParam sp, double infValu
 /// "rowsol[i] = j" означает, что в i-ой строке выбран j-ый элемент
 /// \param[out] lapcost    - сумма назначенных элементов матрицы ценности assigncost
 ///
-void Hungarian( const arma::mat &assigncost, int dim, TSearchParam sp, double infValue, double resolution,
+TAssignmentResult Hungarian( const arma::mat &assigncost, int dim, TSearchParam sp, double infValue, double resolution,
     arma::ivec &rowsol, double &lapcost );
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -174,7 +174,7 @@ void Hungarian( const arma::mat &assigncost, int dim, TSearchParam sp, double in
 /// \param[out] rowsol     - результат задачи о назначениях, размерность [dim] (индекс макс/мин элемента в i-ой строке)
 /// "rowsol[i] = j" означает, что в i-ой строке выбран j-ый элемент
 /// \param[out] lapcost    - сумма назначенных элементов матрицы ценности assigncost
-/// \return 0 - OK, 1 - fail
+/// \return SolutionFound / NoSolution
 ///
 int Murty_JVCsparse( const std::vector<double> &cc, const std::vector<int> &kk, const std::vector<int> &first,
     TSearchParam sp, double infValue, double resolution, arma::ivec &rowsol, double &lapcost,
@@ -190,7 +190,7 @@ int Murty_JVCsparse( const std::vector<double> &cc, const std::vector<int> &kk, 
 /// \param[out] rowsol     - результат задачи о назначениях, размерность [dim] (индекс макс/мин элемента в i-ой строке)
 /// "rowsol[i] = j" означает, что в i-ой строке выбран j-ый элемент
 /// \param[out] lapcost    - сумма назначенных элементов матрицы ценности assigncost
-/// \return 0 - OK, 1 - fail
+/// \return SolutionFound / NoSolution
 ///
 int Murty_JVCsparse( const Sparse::CMatrixCSR &csr, TSearchParam sp, double infValue, double resolution, arma::ivec &rowsol,
     double &lapcost,

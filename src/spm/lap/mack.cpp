@@ -8,6 +8,9 @@
 
 #include "spm/lap/mack.hpp"
 
+#include <cmath>
+#include <stdexcept>
+
 #include <cstring>
 
 namespace SPM /// Специальная библиотека программных модулей (СБ ПМ)
@@ -15,9 +18,26 @@ namespace SPM /// Специальная библиотека программн
 namespace LAP /// Решение задачи о назначениях
 {
 
-void Mack( const arma::mat &assigncost, int dim, TSearchParam sp, double infValue, double resolution, arma::ivec &rowsol,
+TAssignmentResult Mack( const arma::mat &assigncost, int dim, TSearchParam sp, double infValue, double resolution, arma::ivec &rowsol,
     double &lapcost )
 {
+    if( dim < 0 || assigncost.n_rows != static_cast<arma::uword>( dim )
+        || assigncost.n_cols != static_cast<arma::uword>( dim ) ) {
+        throw std::invalid_argument( "LAP::Mack: expected a square matrix with dim rows" );
+    }
+    if( sp != TSearchParam::SP_Min && sp != TSearchParam::SP_Max ) {
+        throw std::invalid_argument( "LAP::Mack: invalid search parameter" );
+    }
+    if( !assigncost.is_finite() || !std::isfinite( infValue ) || infValue <= 0.0
+        || !std::isfinite( resolution ) || resolution < 0.0 ) {
+        throw std::invalid_argument( "LAP::Mack: invalid costs or comparison parameters" );
+    }
+    if( dim == 0 ) {
+        rowsol.reset();
+        lapcost = 0.0;
+        return TAssignmentResult::SolutionFound;
+    }
+
     double* cost = new double[dim*dim];
     for( int i = 0; i < dim; i++ ) {
         for( int j = 0; j < dim; j++ ) {
@@ -206,6 +226,7 @@ void Mack( const arma::mat &assigncost, int dim, TSearchParam sp, double infValu
     }
 
     // Вывод результата
+    rowsol.set_size( dim );
     j = 0;
     lapcost = 0.0;
     for( int i = 0; i < dim; i++ ) {
@@ -230,7 +251,7 @@ void Mack( const arma::mat &assigncost, int dim, TSearchParam sp, double infValu
     delete[] jk;
     delete[] jv;
     delete[] nm;
-    return;
+    return TAssignmentResult::SolutionFound;
 }
 
 } // namespace LAP

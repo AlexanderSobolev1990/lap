@@ -11,6 +11,9 @@
 #include <algorithm>
 #include <cstdint>
 #include <functional>
+#include <cmath>
+#include <stdexcept>
+#include <utility>
 #include <set>
 #include <vector>
 
@@ -19,9 +22,25 @@ namespace SPM /// Специальная библиотека программн
 namespace LAP /// Решение задачи о назначениях
 {
 
-void SequentalExtremum( const arma::mat &assigncost, TSearchParam sp, double infValue, double resolution,
+TAssignmentResult SequentalExtremum( const arma::mat &assigncost, TSearchParam sp, double infValue, double resolution,
     arma::ivec &rowsol, double &lapcost )
 {
+    if( sp != TSearchParam::SP_Min && sp != TSearchParam::SP_Max ) {
+        throw std::invalid_argument( "LAP::SequentalExtremum: invalid search parameter" );
+    }
+    if( !std::isfinite( infValue ) || infValue <= 0.0
+        || !std::isfinite( resolution ) || resolution < 0.0 ) {
+        throw std::invalid_argument( "LAP::SequentalExtremum: invalid comparison parameters" );
+    }
+    if( !assigncost.is_finite() ) {
+        throw std::invalid_argument( "LAP::SequentalExtremum: costs must be finite" );
+    }
+    arma::ivec candidate( assigncost.n_rows );
+    double resultCost = 0.0;
+    if( assigncost.n_rows > assigncost.n_cols ) {
+        return TAssignmentResult::NoSolution;
+    }
+
     size_t cols = assigncost.n_cols;
     size_t rows = assigncost.n_rows;
     arma::mat cost( rows, cols, arma::fill::zeros );
@@ -31,8 +50,8 @@ void SequentalExtremum( const arma::mat &assigncost, TSearchParam sp, double inf
         cost = assigncost;
     }
 
-    rowsol.zeros();
-    rowsol -= 1;
+    candidate.zeros();
+    candidate -= 1;
 
     // Процедура всегда ищет минимум!
 
@@ -65,31 +84,58 @@ void SequentalExtremum( const arma::mat &assigncost, TSearchParam sp, double inf
                 }
             }
         }
+        if( !min_found ) {
+            return TAssignmentResult::NoSolution;
+        }
         if( min_found ) {
             rows_pulled.push_back( min_row );
             cols_pulled.push_back( min_col );
 
-            rowsol( min_row ) = min_col; // Решение!
+            candidate( min_row ) = min_col; // Решение!
         }
     }
 
-    // calculate lapcost.
-    lapcost = 0.0;
+    // calculate resultCost.
+    resultCost = 0.0;
     for( size_t i = 0; i < rows; i++ ) {
-        int j = rowsol(i);
+        int j = candidate(i);
         double element_i_j = assigncost(i,j);
         if( !SPM::Compare::AreEqualAbs( element_i_j, infValue, resolution ) ) {
-            lapcost += element_i_j;
+            resultCost += element_i_j;
         }
     }
-    return;
+    rowsol = std::move( candidate );
+    lapcost = resultCost;
+    return TAssignmentResult::SolutionFound;
 }
 
-void SequentalExtremum( const Sparse::CMatrixCOO &assigncost, TSearchParam sp, double infValue, double resolution,
+TAssignmentResult SequentalExtremum( const Sparse::CMatrixCOO &assigncost, TSearchParam sp, double infValue, double resolution,
     arma::ivec &rowsol, double &lapcost )
 {
-    rowsol.zeros();
-    rowsol -= 1;
+    if( sp != TSearchParam::SP_Min && sp != TSearchParam::SP_Max ) {
+        throw std::invalid_argument( "LAP::SequentalExtremum: invalid search parameter" );
+    }
+    if( !std::isfinite( infValue ) || infValue <= 0.0
+        || !std::isfinite( resolution ) || resolution < 0.0 ) {
+        throw std::invalid_argument( "LAP::SequentalExtremum: invalid comparison parameters" );
+    }
+    if( assigncost.coo_val.size() != assigncost.coo_row.size()
+        || assigncost.coo_val.size() != assigncost.coo_col.size() ) {
+        throw std::invalid_argument( "LAP::SequentalExtremum: inconsistent COO sizes" );
+    }
+    arma::uword nr = 0;
+    for( std::size_t i = 0; i < assigncost.coo_val.size(); ++i ) {
+        if( assigncost.coo_row[i] < 0 || assigncost.coo_col[i] < 0
+            || !std::isfinite( assigncost.coo_val[i] ) ) {
+            throw std::invalid_argument( "LAP::SequentalExtremum: invalid COO entry" );
+        }
+        nr = std::max( nr, static_cast<arma::uword>( assigncost.coo_row[i] ) + 1 );
+    }
+    arma::ivec candidate( nr );
+    double resultCost = 0.0;
+
+    candidate.zeros();
+    candidate -= 1;
 
     // Нахождение числа строк/столбцов через std::set
     const std::size_t n_elems = assigncost.coo_val.size();
@@ -120,6 +166,9 @@ void SequentalExtremum( const Sparse::CMatrixCOO &assigncost, TSearchParam sp, d
                 min_found = true;
             }
         }
+        if( !min_found ) {
+            return TAssignmentResult::NoSolution;
+        }
         if( min_found ) {
             for( size_t n = 0; n < n_elems; n++ ) {
                 if( ( assigncost.coo_row[n] == min_row ) ||
@@ -128,19 +177,22 @@ void SequentalExtremum( const Sparse::CMatrixCOO &assigncost, TSearchParam sp, d
                     pulled.insert( n );
                 }
             }
-            rowsol( min_row ) = min_col; // Решение!
+            candidate( min_row ) = min_col; // Решение!
         }
     }
-    // calculate lapcost.
+    if( arma::any( candidate < 0 ) ) {
+        return TAssignmentResult::NoSolution;
+    }
+    // calculate resultCost.
 
 
     // Нахождение числа строк/столбцов через std::set
 //    size_t cols = std::set<int>( ( assigncost.coo_col ).begin(), ( assigncost.coo_col ).end() ).size();
 //    size_t rows = std::set<int>( ( assigncost.coo_row ).begin(), ( assigncost.coo_row ).end() ).size();
-    lapcost = 0.0;
-    for( size_t i = 0; i < rowsol.n_elem; i++ ) {
+    resultCost = 0.0;
+    for( size_t i = 0; i < candidate.n_elem; i++ ) {
         // i имеет беззнаковый тип; проверка отрицательного индекса не требуется.
-        int j = rowsol(i);
+        int j = candidate(i);
         if( j < 0 ) {
             continue;
         }
@@ -149,13 +201,15 @@ void SequentalExtremum( const Sparse::CMatrixCOO &assigncost, TSearchParam sp, d
                 ( assigncost.coo_col[n] == j ) )
             {
                 if( !SPM::Compare::AreEqualAbs( assigncost.coo_val[n], infValue, resolution ) ) {
-                    lapcost += assigncost.coo_val[n];
+                    resultCost += assigncost.coo_val[n];
 //                    break;
                 }
             }
         }
     }
-    return;
+    rowsol = std::move( candidate );
+    lapcost = resultCost;
+    return TAssignmentResult::SolutionFound;
 }
 
 } // namespace LAP

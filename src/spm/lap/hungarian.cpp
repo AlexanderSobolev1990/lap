@@ -8,6 +8,9 @@
 
 #include "spm/lap/hungarian.hpp"
 
+#include <cmath>
+#include <stdexcept>
+
 #include <cassert>
 #include <limits>
 
@@ -385,9 +388,26 @@ void hungarian_step_6( unsigned int &step, arma::mat &cost, const arma::ivec &rc
  */
 } // namespace
 
-void Hungarian( const arma::mat &assigncost, int dim, TSearchParam sp, double infValue, double resolution,
+TAssignmentResult Hungarian( const arma::mat &assigncost, int dim, TSearchParam sp, double infValue, double resolution,
     arma::ivec &rowsol, double &lapcost )
 {
+    if( dim < 0 || assigncost.n_rows != static_cast<arma::uword>( dim )
+        || assigncost.n_cols != static_cast<arma::uword>( dim ) ) {
+        throw std::invalid_argument( "LAP::Hungarian: expected a square matrix with dim rows" );
+    }
+    if( sp != TSearchParam::SP_Min && sp != TSearchParam::SP_Max ) {
+        throw std::invalid_argument( "LAP::Hungarian: invalid search parameter" );
+    }
+    if( !assigncost.is_finite() || !std::isfinite( infValue ) || infValue <= 0.0
+        || !std::isfinite( resolution ) || resolution < 0.0 ) {
+        throw std::invalid_argument( "LAP::Hungarian: invalid costs or comparison parameters" );
+    }
+    if( dim == 0 ) {
+        rowsol.reset();
+        lapcost = 0.0;
+        return TAssignmentResult::SolutionFound;
+    }
+
     const unsigned int N = assigncost.n_rows;
     unsigned int step = 1;
     int cpath_0 = 0;
@@ -437,6 +457,7 @@ void Hungarian( const arma::mat &assigncost, int dim, TSearchParam sp, double in
     }
 
     // Вывод результата
+    rowsol.set_size( dim );
     lapcost = 0.0;
     for( int i = 0; i < dim; i++ ) {
         for( int j = 0; j < dim; j++ ) {
@@ -449,7 +470,7 @@ void Hungarian( const arma::mat &assigncost, int dim, TSearchParam sp, double in
             }
         }
     }
-    return;
+    return TAssignmentResult::SolutionFound;
 }
 
 } // namespace LAP

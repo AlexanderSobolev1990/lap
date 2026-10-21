@@ -146,10 +146,10 @@ Murty::MurtyNode Murty::solveNode( const MurtyNode * parent, int split_row )
     }
     double cost = 0.0;
 
-    int rc = JVCsparse( *input, sp_, inf_, res_, x, cost, &u_out, &v_out,
+    const auto result = JVCsparse( *input, sp_, inf_, res_, x, cost, &u_out, &v_out,
         parent ? &parent->sol.x : nullptr );
 
-    if( rc != 0 ) {
+    if( result == TAssignmentResult::NoSolution ) {
         return n;
     }
 

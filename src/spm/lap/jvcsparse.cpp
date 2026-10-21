@@ -268,7 +268,7 @@ bool initializeWarmStart( const std::vector<double> &cc, const std::vector<int> 
 } // namespace
 
 //----------------------------------------------------------------------------------------------------------------------
-int JVCsparse( const std::vector<double> &cc, const std::vector<int> &kk, const std::vector<int> &first,
+TAssignmentResult JVCsparse( const std::vector<double> &cc, const std::vector<int> &kk, const std::vector<int> &first,
     TSearchParam sp, double infValue, double resolution, arma::ivec &rowsol, double &lapcost,
     arma::vec *u_io, arma::vec *v_io, const arma::ivec *rowsol_init )
 {
@@ -298,11 +298,11 @@ int JVCsparse( const std::vector<double> &cc, const std::vector<int> &kk, const 
         }
     }
     if( nr > nc ) {
-        return 1;
+        return TAssignmentResult::NoSolution;
     }
     for( int i = 0; i < nr; ++i ) {
         if( first[i] == first[i + 1] ) {
-            return 1;
+            return TAssignmentResult::NoSolution;
         }
     }
     arma::ivec x = arma::ivec( nr, arma::fill::zeros );
@@ -339,7 +339,7 @@ int JVCsparse( const std::vector<double> &cc, const std::vector<int> &kk, const 
             v(j) = (*v_io)(j);
         }
         if( !initializeWarmStart( cc_, kk, first, resolution, rowsol_init, x, y, u, v ) ) {
-            return 1;
+            return TAssignmentResult::NoSolution;
         }
         for( int i = 0; i < nr; ++i ) {
             if( x(i) < 0 ) {
@@ -363,7 +363,7 @@ int JVCsparse( const std::vector<double> &cc, const std::vector<int> &kk, const 
         for( int jp = ( nc - 1 ); jp >= 0; jp-- ) {
             int i = y(jp);
             if( i < 0 ) {
-                return 1; // В квадратной задаче пустой столбец исключает полное назначение.
+                return TAssignmentResult::NoSolution; // В квадратной задаче пустой столбец исключает полное назначение.
             }
             if( x(i) == -1 ) {
                 x(i) = jp;
@@ -447,7 +447,7 @@ int JVCsparse( const std::vector<double> &cc, const std::vector<int> &kk, const 
                 // If the index of the column with the largest reduced cost has not been
                 // set, no assignment is possible for this row.
                 if( j0p < 0 ) {
-                    return 1; // No feasible solution!!!
+                    return TAssignmentResult::NoSolution; // No feasible solution!!!
                 }
                 int i0 = y(j0p);
                 if( j1p < 0 ) {
@@ -557,7 +557,7 @@ int JVCsparse( const std::vector<double> &cc, const std::vector<int> &kk, const 
         bool fail = false;
         td1 = solveForOneL( cc_, kk, first, l, nc, d, ok, free, v, lab, todo, y, x, td1, resolution, infinity, fail );
         if( fail ) {
-            return 1;
+            return TAssignmentResult::NoSolution;
         }
     }
     // Prapare output - rowsol and lapcost.
@@ -582,14 +582,14 @@ int JVCsparse( const std::vector<double> &cc, const std::vector<int> &kk, const 
     if( v_io ) {
         *v_io = std::move( v );
     }
-    return 0;
+    return TAssignmentResult::SolutionFound;
 }
 
 //----------------------------------------------------------------------------------------------------------------------
-int JVCsparse( const Sparse::CMatrixCSR &csr, TSearchParam sp, double infValue, double resolution, arma::ivec &rowsol,
+TAssignmentResult JVCsparse( const Sparse::CMatrixCSR &csr, TSearchParam sp, double infValue, double resolution, arma::ivec &rowsol,
     double &lapcost, arma::vec *u, arma::vec *v, const arma::ivec *rowsol_init )
 {
-    int result = JVCsparse( csr.csr_val, csr.csr_kk, csr.csr_first, sp, infValue, resolution, rowsol, lapcost, u, v, rowsol_init );
+    const auto result = JVCsparse( csr.csr_val, csr.csr_kk, csr.csr_first, sp, infValue, resolution, rowsol, lapcost, u, v, rowsol_init );
     return result;
 }
 

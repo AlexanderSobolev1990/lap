@@ -12,6 +12,7 @@
 
 #include <armadillo>
 
+#include "spm/lap/assignmentresult.hpp"
 #include "spm/lap/searchparam.hpp"
 #include "spm/lap/sparse.hpp"
 
@@ -37,10 +38,10 @@ namespace LAP /// Решение задачи о назначениях
 /// \details Потенциалы относятся к минимизации: для SP_Max используется отрицательная стоимость.
 /// Предыдущее назначение сохраняется на существующих двойственно жёстких рёбрах. Неподходящие размеры
 /// начальных потенциалов приводят к холодному старту. На отказе выходные параметры не изменяются.
-/// \return 0 - решение найдено, 1 - допустимого назначения нет
+/// \return SolutionFound - решение найдено; NoSolution - допустимого назначения нет
 /// \throw std::invalid_argument, std::length_error при некорректных параметрах или формате CSR
 ///
-int JVCsparse( const std::vector<double> &cc, const std::vector<int> &kk, const std::vector<int> &first,
+TAssignmentResult JVCsparse( const std::vector<double> &cc, const std::vector<int> &kk, const std::vector<int> &first,
     TSearchParam sp, double infValue, double resolution, arma::ivec &rowsol, double &lapcost,
     arma::vec *u = nullptr, arma::vec *v = nullptr, const arma::ivec *rowsol_init = nullptr );
 
@@ -60,10 +61,10 @@ int JVCsparse( const std::vector<double> &cc, const std::vector<int> &kk, const 
 /// \details Потенциалы относятся к минимизации: для SP_Max используется отрицательная стоимость.
 /// Предыдущее назначение сохраняется на существующих двойственно жёстких рёбрах. Неподходящие размеры
 /// начальных потенциалов приводят к холодному старту. На отказе выходные параметры не изменяются.
-/// \return 0 - решение найдено, 1 - допустимого назначения нет
+/// \return SolutionFound - решение найдено; NoSolution - допустимого назначения нет
 /// \throw std::invalid_argument, std::length_error при некорректных параметрах или формате CSR
 ///
-int JVCsparse( const Sparse::CMatrixCSR &csr, TSearchParam sp, double infValue, double resolution, arma::ivec &rowsol,
+TAssignmentResult JVCsparse( const Sparse::CMatrixCSR &csr, TSearchParam sp, double infValue, double resolution, arma::ivec &rowsol,
     double &lapcost, arma::vec *u = nullptr, arma::vec *v = nullptr,
     const arma::ivec *rowsol_init = nullptr );
 
